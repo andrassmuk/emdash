@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { TerminalPane } from './TerminalPane';
 import { LifecycleTerminalView } from './LifecycleTerminalView';
-import { Plus, Play, RotateCw, Square, X, Maximize2 } from 'lucide-react';
+import { Plus, Play, RotateCw, Square, X, Maximize2, Eraser } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 import { useTaskTerminals } from '@/lib/taskTerminalsStore';
 import { useTerminalSelection } from '../hooks/useTerminalSelection';
@@ -731,12 +731,40 @@ const TaskTerminalPanelComponent: React.FC<Props> = ({
 
       {selection.selectedLifecycle ? (
         <div className="flex h-full flex-1 flex-col overflow-hidden">
-          <div className="border-b border-border px-3 py-2 text-xs text-muted-foreground">
-            {selection.selectedLifecycle === 'setup'
-              ? `Setup status: ${setupStatus}`
-              : selection.selectedLifecycle === 'teardown'
-                ? `Teardown status: ${teardownStatus}`
-                : `Run status: ${runStatus}`}
+          <div className="flex items-center justify-between border-b border-border px-3 py-2 text-xs text-muted-foreground">
+            <span>
+              {selection.selectedLifecycle === 'setup'
+                ? `Setup status: ${setupStatus}`
+                : selection.selectedLifecycle === 'teardown'
+                  ? `Teardown status: ${teardownStatus}`
+                  : `Run status: ${runStatus}`}
+            </span>
+            <TooltipProvider delayDuration={200}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => {
+                      const phase = selection.selectedLifecycle;
+                      if (phase) {
+                        setLifecycleLogs((prev) => ({ ...prev, [phase]: [] }));
+                      }
+                    }}
+                    disabled={
+                      !selection.selectedLifecycle ||
+                      lifecycleLogs[selection.selectedLifecycle]?.length === 0
+                    }
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <Eraser className="h-3.5 w-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  <p className="text-xs">Clear output</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
           <LifecycleTerminalView
             key={`${task?.id ?? 'no-task'}-${selection.selectedLifecycle}`}
