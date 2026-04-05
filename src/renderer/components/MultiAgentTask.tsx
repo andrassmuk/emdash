@@ -60,12 +60,31 @@ const MultiAgentTask: React.FC<Props> = ({
   const { effectiveTheme } = useTheme();
   const { settings: multiAgentSettings } = useAppSettings();
   const [prompt, setPrompt] = useState('');
-  const [activeTabIndex, setActiveTabIndex] = useState(0);
+  const [activeTabIndex, setActiveTabIndex] = useState(() => {
+    const saved = window.localStorage.getItem(`multiAgent:activeTab:${task.id}`);
+    if (saved !== null) {
+      const idx = parseInt(saved, 10);
+      if (!Number.isNaN(idx) && idx >= 0) return idx;
+    }
+    return 0;
+  });
   const [variantBusy, setVariantBusy] = useState<Record<string, boolean>>({});
   const { connectionId: wsConnectionId } = useWorkspaceConnection(task);
   const effectiveConnectionId = wsConnectionId || projectRemoteConnectionId || null;
   const multi = task.metadata?.multiAgent;
   const variants = (multi?.variants || []) as Variant[];
+
+  // Clamp restored index if variants changed since last save
+  useEffect(() => {
+    if (variants.length > 0 && activeTabIndex >= variants.length) {
+      setActiveTabIndex(variants.length - 1);
+    }
+  }, [variants.length, activeTabIndex]);
+
+  // Persist active tab per task
+  useEffect(() => {
+    window.localStorage.setItem(`multiAgent:activeTab:${task.id}`, String(activeTabIndex));
+  }, [task.id, activeTabIndex]);
 
   const activeVariantPath = variants[activeTabIndex]?.path ?? task.path;
   useCommentInjection(task.id, activeVariantPath);
