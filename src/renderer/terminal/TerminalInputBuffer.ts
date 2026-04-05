@@ -47,7 +47,11 @@ export class TerminalInputBuffer {
   feed(data: string): void {
     if (this.captured) return;
 
-    const clean = stripAnsi(data, { includePrivateCsiParams: true, stripOscSt: true });
+    const clean = stripAnsi(data, {
+      includePrivateCsiParams: true,
+      stripOscSt: true,
+      stripOtherEscapes: true,
+    });
     for (const ch of clean) {
       if (ch === '\r' || ch === '\n') {
         // Enter pressed — snapshot the buffer as a pending message
