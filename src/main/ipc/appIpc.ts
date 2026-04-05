@@ -344,6 +344,16 @@ export function registerAppIpc() {
               );
               await shell.openExternal(remoteUrl);
               return { success: true };
+            } else if (appId === 'vscodium') {
+              // VSCodium uses the same remote SSH URL format as VS Code
+              const remoteUrl = buildRemoteEditorUrl(
+                'vscodium',
+                connection.host,
+                connection.username,
+                target
+              );
+              await shell.openExternal(remoteUrl);
+              return { success: true };
             } else if (appId === 'terminal' && platform === 'darwin') {
               // macOS Terminal.app - execute SSH command
               const sshCommand = buildRemoteSshCommand({

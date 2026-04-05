@@ -146,6 +146,7 @@ export const OPEN_IN_APPS: OpenInAppConfigShape[] = [
     id: 'vscodium',
     label: 'VSCodium',
     iconPath: ICON_PATHS.vscodium,
+    supportsRemote: true,
     platforms: {
       darwin: {
         openCommands: [

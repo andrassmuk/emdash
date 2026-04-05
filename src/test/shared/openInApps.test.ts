@@ -22,9 +22,16 @@ describe('isOpenInAppSupportedForWorkspace', () => {
 
     expect(remoteAppIds).not.toContain('zed');
     expect(remoteAppIds).toEqual(
-      expect.arrayContaining(['cursor', 'vscode', 'terminal', 'warp', 'iterm2', 'ghostty'])
+      expect.arrayContaining([
+        'cursor',
+        'vscode',
+        'vscodium',
+        'terminal',
+        'warp',
+        'iterm2',
+        'ghostty',
+      ])
     );
-    expect(remoteAppIds).not.toContain('vscodium');
   });
 
   it('treats Zed as local-only until remote support exists', () => {
