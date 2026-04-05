@@ -97,33 +97,34 @@ describe('TerminalSessionManager - Shift+Enter to Ctrl+J mapping', () => {
     ).toBe(false);
   });
 
-  it('detects Ctrl+Shift+V paste on Linux only', () => {
+  it('detects paste shortcuts on non-Mac platforms', () => {
     const isMac = true;
     const isNotMac = false;
 
-    // Ctrl+Shift+V on Linux should trigger paste
+    // Ctrl+Shift+V on Linux/Windows should trigger paste
     expect(
       shouldPasteToTerminal(makeEvent({ key: 'v', ctrlKey: true, shiftKey: true }), isNotMac)
     ).toBe(true);
 
-    // Ctrl+Shift+V on macOS should NOT trigger paste (macOS uses Cmd+V)
+    // Ctrl+V on Windows should trigger paste
+    expect(shouldPasteToTerminal(makeEvent({ key: 'v', ctrlKey: true }), isNotMac)).toBe(true);
+
+    // macOS should NOT trigger paste (macOS uses Cmd+V natively)
     expect(
       shouldPasteToTerminal(makeEvent({ key: 'v', ctrlKey: true, shiftKey: true }), isMac)
     ).toBe(false);
-
-    // Ctrl+V alone should NOT trigger (that's SIGINT in terminals)
-    expect(shouldPasteToTerminal(makeEvent({ key: 'v', ctrlKey: true }), isNotMac)).toBe(false);
+    expect(shouldPasteToTerminal(makeEvent({ key: 'v', ctrlKey: true }), isMac)).toBe(false);
 
     // Additional modifiers should NOT trigger
     expect(
       shouldPasteToTerminal(
-        makeEvent({ key: 'v', ctrlKey: true, shiftKey: true, altKey: true }),
+        makeEvent({ key: 'v', ctrlKey: true, altKey: true }),
         isNotMac
       )
     ).toBe(false);
     expect(
       shouldPasteToTerminal(
-        makeEvent({ key: 'v', ctrlKey: true, shiftKey: true, metaKey: true }),
+        makeEvent({ key: 'v', ctrlKey: true, metaKey: true }),
         isNotMac
       )
     ).toBe(false);
